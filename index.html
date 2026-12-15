@@ -20,7 +20,22 @@
       color: #fff;
       padding: 1.25rem 2rem;
     }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
     header h1 { font-size: 1.5rem; letter-spacing: 0.02em; }
+    .nav-link {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.6);
+      padding: 0.4rem 0.9rem;
+      border-radius: 6px;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.15); }
     main {
       flex: 1;
       width: 100%;
@@ -76,6 +91,7 @@
 <body>
   <header>
     <h1>HouseFoodStock</h1>
+    <a class="nav-link" href="presentation.html">Presentation &rarr;</a>
   </header>
 
   <main>
