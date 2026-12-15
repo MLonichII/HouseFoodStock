@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presentation</title>
+  <title>Home</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -193,8 +193,8 @@
   </section>
 
   <script>
-    // Browser tab says "Takeaways" on the takeaways slide, "Presentation" otherwise
-    function setTitle() { document.title = location.hash === '#takeaways' ? 'Takeaways' : 'Presentation'; }
+    // Browser tab says "Takeaways" on the takeaways slide, "Home" otherwise
+    function setTitle() { document.title = location.hash === '#takeaways' ? 'Takeaways' : 'Home'; }
     window.addEventListener('hashchange', setTitle);
     setTitle();
   </script>
