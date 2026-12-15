@@ -103,8 +103,13 @@ async function handleApi(request, env, url) {
       const row = await db.prepare("SELECT name FROM items WHERE id = ?").bind(id).first();
       const stmts = [db.prepare("DELETE FROM items WHERE id = ?").bind(id)];
       if (addToList && row) {
+        // Skip if it's already on the list (case-insensitive) so nothing gets bought twice
         stmts.push(
-          db.prepare("INSERT INTO shopping (name, note, added_by) VALUES (?, ?, ?)").bind(row.name, "ran out", by)
+          db
+            .prepare(
+              "INSERT INTO shopping (name, note, added_by) SELECT ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM shopping WHERE lower(name) = lower(?))"
+            )
+            .bind(row.name, "ran out", by, row.name)
         );
       }
       await db.batch(stmts);

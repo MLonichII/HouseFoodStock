@@ -118,6 +118,36 @@
       margin-bottom: 1rem; display: none;
     }
 
+    /* Search */
+    .search { margin: -0.5rem 0 0.5rem; }
+    .search input { width: 100%; }
+
+    /* Undo toast */
+    .toast {
+      position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
+      background: #18243a; color: #fff; border-radius: 10px; padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+      display: flex; align-items: center; gap: 1rem; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      max-width: calc(100% - 2rem); z-index: 20;
+    }
+    .toast[hidden] { display: none; }
+    .toast button {
+      font: inherit; font-weight: 700; background: #f28c28; color: #18243a; border: none;
+      border-radius: 6px; padding: 0.35rem 0.9rem; cursor: pointer;
+    }
+
+    /* First-visit name prompt */
+    .modal-back {
+      position: fixed; inset: 0; background: rgba(24,36,58,0.55); display: flex;
+      align-items: center; justify-content: center; padding: 1rem; z-index: 30;
+    }
+    .modal-back[hidden] { display: none; }
+    .modal {
+      background: #fff; border-radius: 14px; padding: 1.5rem; width: 100%; max-width: 380px;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .modal h2 { color: #1e3a5f; font-size: 1.4rem; }
+    .modal p { color: #4a5568; font-size: 0.95rem; }
+
     @media (max-width: 560px) {
       .summary .stat { padding: 0.6rem 0.7rem; }
       .stat .n { font-size: 1.4rem; }
@@ -150,7 +180,7 @@
     <!-- WHAT WE HAVE -->
     <section class="panel active" id="panel-stock">
       <form class="add" id="add-item">
-        <label class="grow">Item<input name="name" required maxlength="80" placeholder="e.g. Milk"></label>
+        <label class="grow">Item<input name="name" required maxlength="80" placeholder="e.g. Milk" list="known-names" autocomplete="off"></label>
         <label>Where
           <select name="location">
             <option>Fridge</option><option>Freezer</option><option selected>Pantry</option>
@@ -160,13 +190,14 @@
         <label>Expires<input name="expires" type="date"></label>
         <button class="primary" type="submit">Add</button>
       </form>
+      <div class="search"><input id="search" type="search" placeholder="Search what we have" aria-label="Search what we have"></div>
       <div id="stock-list"></div>
     </section>
 
     <!-- SHOPPING LIST -->
     <section class="panel" id="panel-shopping">
       <form class="add" id="add-shopping">
-        <label class="grow">Need to buy<input name="name" required maxlength="80" placeholder="e.g. Eggs"></label>
+        <label class="grow">Need to buy<input name="name" required maxlength="80" placeholder="e.g. Eggs" list="known-names" autocomplete="off"></label>
         <label class="grow">Note<input name="note" maxlength="80" placeholder="optional, e.g. 1 dozen"></label>
         <button class="primary" type="submit">Add to list</button>
       </form>
@@ -187,9 +218,31 @@
     <p class="status" id="status"></p>
   </main>
 
+  <!-- Item name suggestions (filled from things you've added before) -->
+  <datalist id="known-names"></datalist>
+
+  <!-- Undo bar shown after removing something -->
+  <div class="toast" id="toast" role="status" hidden>
+    <span id="toast-msg"></span>
+    <button type="button" id="toast-undo">Undo</button>
+  </div>
+
+  <!-- Asked once per device so purchases and items are credited to the right person -->
+  <div class="modal-back" id="name-modal" hidden>
+    <form class="modal" id="name-form">
+      <h2>Who are you?</h2>
+      <p>Your name shows your roommates who added and bought things. You only need to do this once on this device.</p>
+      <input id="name-input" required maxlength="40" placeholder="Your first name" autocomplete="given-name">
+      <button class="primary" type="submit">Continue</button>
+    </form>
+  </div>
+
   <script>
     let state = { items: [], shopping: [], purchases: [], totals: [] };
     let openBought = null; // id of shopping item whose "bought" form is open
+    let searchTerm = '';
+    const pending = new Map(); // deletes waiting out their Undo window: key -> { timer, path }
+    const isPending = (kind, id) => pending.has(kind + ':' + id);
 
     // ---- your name (remembered on this device) ----
     const meInput = document.getElementById('me');
@@ -198,6 +251,45 @@
       try { localStorage.setItem('hfs-name', meInput.value.trim()); } catch (e) {}
     });
     const me = () => meInput.value.trim();
+
+    // ---- first-visit name prompt ----
+    const nameModal = document.getElementById('name-modal');
+    const nameInput = document.getElementById('name-input');
+    function askName() { nameModal.hidden = false; nameInput.value = me(); nameInput.focus(); }
+    document.getElementById('name-form').addEventListener('submit', e => {
+      e.preventDefault();
+      const v = nameInput.value.trim();
+      if (!v) return;
+      meInput.value = v;
+      try { localStorage.setItem('hfs-name', v); } catch (e) {}
+      nameModal.hidden = true;
+    });
+    if (!me()) askName();
+
+    // ---- remembered item names + where they're kept (for suggestions) ----
+    let knownLoc = {};
+    try { knownLoc = JSON.parse(localStorage.getItem('hfs-known') || '{}') || {}; } catch (e) {}
+    function remember(name, location) {
+      const key = name.trim().toLowerCase();
+      if (!key) return;
+      knownLoc[key] = { name: name.trim(), location: location || (knownLoc[key] && knownLoc[key].location) || '' };
+      try { localStorage.setItem('hfs-known', JSON.stringify(knownLoc)); } catch (e) {}
+    }
+    function updateSuggestions() {
+      const names = new Map();
+      for (const v of Object.values(knownLoc)) names.set(v.name.toLowerCase(), v.name);
+      for (const i of state.items) names.set(i.name.toLowerCase(), i.name);
+      for (const s of state.shopping) names.set(s.name.toLowerCase(), s.name);
+      for (const p of state.purchases) names.set(p.item.toLowerCase(), p.item);
+      document.getElementById('known-names').innerHTML =
+        [...names.values()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
+    }
+    function lastLocationFor(name) {
+      const key = name.trim().toLowerCase();
+      const inStock = state.items.find(i => i.name.toLowerCase() === key);
+      if (inStock) return inStock.location;
+      return knownLoc[key] && knownLoc[key].location;
+    }
 
     // ---- helpers ----
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -243,19 +335,24 @@
 
     // ---- rendering ----
     function render() {
-      const soonCount = state.items.filter(i => { const d = daysUntil(i.expires); return d !== null && d <= 3; }).length;
-      document.getElementById('s-items').textContent = state.items.length;
+      const items = state.items.filter(i => !isPending('items', i.id));
+      const soonCount = items.filter(i => { const d = daysUntil(i.expires); return d !== null && d <= 3; }).length;
+      document.getElementById('s-items').textContent = items.length;
       document.getElementById('s-soon').textContent = soonCount;
-      document.getElementById('s-list').textContent = state.shopping.length;
-      renderStock(); renderShopping(); renderBought();
+      document.getElementById('s-list').textContent = state.shopping.filter(s => !isPending('shopping', s.id)).length;
+      renderStock(); renderShopping(); renderBought(); updateSuggestions();
     }
 
     function renderStock() {
       const wrap = document.getElementById('stock-list');
-      if (!state.items.length) { wrap.innerHTML = '<p class="empty">Nothing tracked yet. Add what’s in your kitchen above.</p>'; return; }
+      const all = state.items.filter(i => !isPending('items', i.id));
+      if (!all.length) { wrap.innerHTML = '<p class="empty">Nothing tracked yet. Add what’s in your kitchen above.</p>'; return; }
+      const q = searchTerm.trim().toLowerCase();
+      const shown = q ? all.filter(i => i.name.toLowerCase().includes(q)) : all;
+      if (!shown.length) { wrap.innerHTML = `<p class="empty">Nothing matches “${esc(searchTerm.trim())}”.</p>`; return; }
       let html = '';
       for (const loc of ['Fridge', 'Freezer', 'Pantry']) {
-        const rows = state.items.filter(i => i.location === loc);
+        const rows = shown.filter(i => i.location === loc);
         if (!rows.length) continue;
         html += `<h2 class="group">${loc}</h2><ul class="list">`;
         for (const i of rows) {
@@ -285,8 +382,9 @@
 
     function renderShopping() {
       const ul = document.getElementById('shopping-list');
-      if (!state.shopping.length) { ul.innerHTML = '<p class="empty">The list is empty.</p>'; return; }
-      ul.innerHTML = state.shopping.map(s => {
+      const list = state.shopping.filter(s => !isPending('shopping', s.id));
+      if (!list.length) { ul.innerHTML = '<p class="empty">The list is empty.</p>'; return; }
+      ul.innerHTML = list.map(s => {
         const note = s.note ? esc(s.note) : '';
         const who = s.added_by ? `added by ${esc(s.added_by)}` : '';
         const meta = [note, who].filter(Boolean).join(' · ');
@@ -319,12 +417,46 @@
         ? state.totals.map(x => `<div class="total"><div class="who">${esc(x.buyer)}</div><div class="amt">${fmtMoney(x.total)}</div><div class="meta">${x.count} purchase${x.count === 1 ? '' : 's'}</div></div>`).join('')
         : '<p class="empty">No purchases logged yet.</p>';
       const ul = document.getElementById('purchase-list');
-      ul.innerHTML = state.purchases.map(p => `<li>
+      ul.innerHTML = state.purchases.filter(p => !isPending('purchases', p.id)).map(p => `<li>
           <span class="name">${esc(p.item)}<br><span class="meta">${esc(p.buyer)} · ${fmtDate(p.bought_on)}</span></span>
           <strong>${fmtMoney(p.price)}</strong>
           <button class="small danger" data-act="unlog" data-id="${p.id}">Delete</button>
         </li>`).join('');
     }
+
+    // ---- undo: hide right away, really delete after a few seconds ----
+    const toast = document.getElementById('toast');
+    let toastKey = null, toastTimer = null;
+    function commit(key) {
+      const p = pending.get(key);
+      if (!p) return;
+      clearTimeout(p.timer);
+      pending.delete(key);
+      api('DELETE', p.path);
+    }
+    function removeWithUndo(kind, id, path, message) {
+      const key = kind + ':' + id;
+      if (pending.has(key)) return;
+      pending.set(key, { path, timer: setTimeout(() => commit(key), 6000) });
+      render();
+      document.getElementById('toast-msg').textContent = message;
+      toast.hidden = false;
+      toastKey = key;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; toastKey = null; }, 6000);
+    }
+    document.getElementById('toast-undo').addEventListener('click', () => {
+      const p = toastKey && pending.get(toastKey);
+      if (p) { clearTimeout(p.timer); pending.delete(toastKey); render(); }
+      toast.hidden = true; toastKey = null;
+    });
+    // If the page closes during the undo window, finish the delete anyway
+    window.addEventListener('pagehide', () => {
+      for (const [key, p] of pending) {
+        fetch('/api/' + p.path, { method: 'DELETE', keepalive: true });
+        clearTimeout(p.timer); pending.delete(key);
+      }
+    });
 
     // ---- events ----
     document.querySelectorAll('nav.tabs button').forEach(btn => btn.addEventListener('click', () => {
@@ -334,10 +466,17 @@
 
     function needName() {
       if (me()) return false;
-      showError('Type your name in the "I am" box at the top first.');
-      meInput.focus();
+      askName();
       return true;
     }
+
+    document.getElementById('search').addEventListener('input', e => { searchTerm = e.target.value; renderStock(); });
+
+    // Picking a name you've used before fills in where it's usually kept
+    document.querySelector('#add-item [name=name]').addEventListener('change', e => {
+      const loc = lastLocationFor(e.target.value);
+      if (loc) document.querySelector('#add-item [name=location]').value = loc;
+    });
 
     document.getElementById('add-item').addEventListener('submit', async e => {
       e.preventDefault();
@@ -345,14 +484,14 @@
       const ok = await api('POST', 'items', {
         name: f.name.value, location: f.location.value, qty: f.qty.value, expires: f.expires.value, added_by: me(),
       });
-      if (ok) { f.name.value = ''; f.qty.value = 1; f.expires.value = ''; f.name.focus(); }
+      if (ok) { remember(f.name.value, f.location.value); f.name.value = ''; f.qty.value = 1; f.expires.value = ''; f.name.focus(); }
     });
 
     document.getElementById('add-shopping').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target;
       const ok = await api('POST', 'shopping', { name: f.name.value, note: f.note.value, added_by: me() });
-      if (ok) { f.name.value = ''; f.note.value = ''; f.name.focus(); }
+      if (ok) { remember(f.name.value); f.name.value = ''; f.note.value = ''; f.name.focus(); }
     });
 
     document.getElementById('add-purchase').addEventListener('submit', async e => {
@@ -379,13 +518,20 @@
       if (!btn) return;
       const id = Number(btn.dataset.id);
       const item = state.items.find(i => i.id === id);
+      const shop = state.shopping.find(s => s.id === id);
+      const buy = state.purchases.find(p => p.id === id);
+      const toList = `items/${id}?restock=1&by=${encodeURIComponent(me())}`;
       switch (btn.dataset.act) {
         case 'inc': api('PATCH', `items/${id}`, { qty: item.qty + 1 }); break;
-        case 'dec': if (item.qty > 0) api('PATCH', `items/${id}`, { qty: item.qty - 1 }); break;
-        case 'restock': api('DELETE', `items/${id}?restock=1&by=${encodeURIComponent(me())}`); break;
-        case 'remove': api('DELETE', `items/${id}`); break;
-        case 'unlist': api('DELETE', `shopping/${id}`); break;
-        case 'unlog': api('DELETE', `purchases/${id}`); break;
+        case 'dec':
+          // Down to zero means it's gone: move it to the shopping list
+          if (item.qty <= 1) removeWithUndo('items', id, toList, `${item.name} ran out and was added to the shopping list`);
+          else api('PATCH', `items/${id}`, { qty: item.qty - 1 });
+          break;
+        case 'restock': removeWithUndo('items', id, toList, `${item.name} moved to the shopping list`); break;
+        case 'remove': removeWithUndo('items', id, `items/${id}`, `Removed ${item.name}`); break;
+        case 'unlist': removeWithUndo('shopping', id, `shopping/${id}`, `Removed ${shop.name} from the list`); break;
+        case 'unlog': removeWithUndo('purchases', id, `purchases/${id}`, `Deleted ${buy.item} purchase`); break;
         case 'bought': openBought = openBought === id ? null : id; renderShopping(); break;
         case 'cancel-bought': openBought = null; renderShopping(); break;
       }
