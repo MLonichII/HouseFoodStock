@@ -8,13 +8,13 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #1f2a24;
-      background: #f6f4ee;
+      color: #18243a;
+      background: #f7f8fa;
       line-height: 1.45;
       min-height: 100vh;
     }
     header {
-      background: #2f5d46;
+      background: #1e3a5f;
       color: #fff;
       padding: 0.9rem 1.25rem;
       display: flex;
@@ -30,7 +30,7 @@
       display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;
     }
     .me input {
-      width: 9rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: none; font: inherit; color: #1f2a24;
+      width: 9rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: none; font: inherit; color: #18243a;
     }
 
     main { max-width: 900px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
@@ -39,58 +39,58 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;
     }
     .stat {
-      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.8rem 1rem;
+      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.8rem 1rem;
     }
-    .stat .n { font-size: 1.7rem; font-weight: 700; color: #2f5d46; line-height: 1.1; }
+    .stat .n { font-size: 1.7rem; font-weight: 700; color: #1e3a5f; line-height: 1.1; }
     .stat .n.warn { color: #b45309; }
-    .stat .label { font-size: 0.85rem; color: #4a564f; }
+    .stat .label { font-size: 0.85rem; color: #4a5568; }
 
     nav.tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
     nav.tabs button {
-      flex: 1; padding: 0.7rem 0.5rem; border: 1px solid #cfd9d2; background: #fff;
-      border-radius: 8px; font: inherit; font-weight: 600; color: #2f5d46; cursor: pointer;
+      flex: 1; padding: 0.7rem 0.5rem; border: 1px solid #d3dae5; background: #fff;
+      border-radius: 8px; font: inherit; font-weight: 600; color: #1e3a5f; cursor: pointer;
     }
-    nav.tabs button[aria-selected="true"] { background: #2f5d46; color: #fff; border-color: #2f5d46; }
+    nav.tabs button[aria-selected="true"] { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
     form.add {
-      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.9rem;
+      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.9rem;
       display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; margin-bottom: 1.25rem;
     }
-    form.add label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a564f; gap: 0.2rem; }
+    form.add label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a5568; gap: 0.2rem; }
     form.add .grow { flex: 1 1 11rem; }
     input, select {
-      font: inherit; font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid #cfd2c8;
+      font: inherit; font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid #cfd6e0;
       border-radius: 6px; background: #fff; color: inherit; min-width: 0;
     }
     input[type="number"] { width: 5rem; }
     button.primary {
-      font: inherit; font-weight: 600; background: #2f5d46; color: #fff; border: none;
+      font: inherit; font-weight: 600; background: #f28c28; color: #18243a; border: none;
       border-radius: 6px; padding: 0.55rem 1rem; cursor: pointer;
     }
-    button.primary:hover { background: #24493a; }
+    button.primary:hover { background: #e07a14; }
     button.small {
-      font: inherit; font-size: 0.85rem; background: #fff; color: #2f5d46; border: 1px solid #cfd9d2;
+      font: inherit; font-size: 0.85rem; background: #fff; color: #1e3a5f; border: 1px solid #d3dae5;
       border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; white-space: nowrap;
     }
-    button.small:hover { border-color: #2f5d46; }
+    button.small:hover { border-color: #1e3a5f; }
     button.small.danger { color: #9b2c2c; }
 
     h2.group {
-      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #2f5d46;
+      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #1e3a5f;
       margin: 1rem 0 0.4rem;
     }
     ul.list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
     ul.list li {
-      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.7rem 0.9rem;
+      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.7rem 0.9rem;
       display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
     }
     ul.list li.expired { border-left: 5px solid #b91c1c; }
     ul.list li.soon { border-left: 5px solid #d97706; }
     .name { font-weight: 600; flex: 1 1 8rem; }
-    .meta { font-size: 0.85rem; color: #4a564f; }
+    .meta { font-size: 0.85rem; color: #4a5568; }
     .badge {
       font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px;
     }
@@ -102,17 +102,17 @@
 
     .bought-form {
       flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end;
-      padding-top: 0.6rem; border-top: 1px dashed #e2ded3; margin-top: 0.2rem;
+      padding-top: 0.6rem; border-top: 1px dashed #e1e5ec; margin-top: 0.2rem;
     }
-    .bought-form label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a564f; gap: 0.2rem; }
+    .bought-form label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a5568; gap: 0.2rem; }
 
     .totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
-    .total { background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.7rem 0.9rem; }
+    .total { background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.7rem 0.9rem; }
     .total .who { font-weight: 700; }
-    .total .amt { font-size: 1.4rem; color: #2f5d46; font-weight: 700; }
+    .total .amt { font-size: 1.4rem; color: #1e3a5f; font-weight: 700; }
 
-    .empty { color: #6b746e; font-style: italic; padding: 0.5rem 0.2rem; }
-    .status { font-size: 0.8rem; color: #6b746e; text-align: right; margin-top: 1.5rem; }
+    .empty { color: #6b7280; font-style: italic; padding: 0.5rem 0.2rem; }
+    .status { font-size: 0.8rem; color: #6b7280; text-align: right; margin-top: 1.5rem; }
     .error {
       background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 0.6rem 0.9rem;
       margin-bottom: 1rem; display: none;
@@ -261,8 +261,8 @@
         for (const i of rows) {
           const d = daysUntil(i.expires);
           let cls = '', badge = '';
-          if (d !== null && d < 0) { cls = 'expired'; badge = '<span class="badge expired">Expired</span>'; }
-          else if (d !== null && d <= 3) { cls = 'soon'; badge = `<span class="badge soon">${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d + ' days'}</span>`; }
+          if (d !== null && d < 0) { cls = 'expired'; badge = '<span class="badge expired">! Expired</span>'; }
+          else if (d !== null && d <= 3) { cls = 'soon'; badge = `<span class="badge soon">${d === 0 ? '! Today' : d === 1 ? '! Tomorrow' : d + ' days'}</span>`; }
           const exp = i.expires ? `expires ${fmtDate(i.expires)}` : 'no expiry date';
           const who = i.added_by ? ` · added by ${esc(i.added_by)}` : '';
           html += `<li class="${cls}">
