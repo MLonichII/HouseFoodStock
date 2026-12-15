@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Presentation · HouseFoodStock · Michael Lonich II</title>
+  <title>Presentation</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
@@ -192,5 +192,11 @@
     </div>
   </section>
 
+  <script>
+    // Browser tab says "Takeaways" on the takeaways slide, "Presentation" otherwise
+    function setTitle() { document.title = location.hash === '#takeaways' ? 'Takeaways' : 'Presentation'; }
+    window.addEventListener('hashchange', setTitle);
+    setTitle();
+  </script>
 </body>
 </html>
