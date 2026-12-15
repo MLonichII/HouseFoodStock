@@ -4,13 +4,15 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Presentation</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { height: 100%; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #18243a;
-      background: #f7f8fa;
+      color: var(--text);
+      background: var(--bg);
       line-height: 1.5;
     }
 
@@ -28,18 +30,18 @@
 
     /* Top: name */
     .slide-header {
-      border-bottom: 3px solid #f28c28;
+      border-bottom: 3px solid var(--accent);
       padding-bottom: 1.5vh;
       margin-bottom: 4vh;
     }
     .slide-header h1 {
       font-size: clamp(2rem, 4.5vw, 3.5rem);
-      color: #1e3a5f;
+      color: var(--heading);
       line-height: 1.1;
     }
     .slide-header .subtitle {
       font-size: clamp(1rem, 1.6vw, 1.3rem);
-      color: #4a5568;
+      color: var(--muted);
       margin-top: 0.4rem;
     }
 
@@ -55,39 +57,39 @@
       font-size: clamp(0.9rem, 1.2vw, 1.05rem);
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #1e3a5f;
+      color: var(--heading);
       margin-bottom: 0.8vh;
     }
     .problem p {
       font-size: clamp(1rem, 1.35vw, 1.3rem);
       margin-bottom: 3vh;
       padding-left: 1rem;
-      border-left: 4px solid #f28c28;
+      border-left: 4px solid var(--accent);
     }
     .cards { display: flex; flex-direction: column; gap: 3vh; }
     .card {
       display: block;
       text-decoration: none;
       color: inherit;
-      background: #fff;
-      border: 1px solid #e1e5ec;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
       padding: 3.5vh 2vw;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+      box-shadow: var(--shadow);
       transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
     }
     .card:hover, .card:focus-visible {
       transform: translateY(-3px);
-      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
-      border-color: #f28c28;
+      box-shadow: var(--hover-shadow);
+      border-color: var(--accent);
       outline: none;
     }
     .card h3 {
       font-size: clamp(1.3rem, 2.2vw, 2rem);
-      color: #1e3a5f;
+      color: var(--heading);
       margin-bottom: 0.4rem;
     }
-    .card p { font-size: clamp(0.95rem, 1.3vw, 1.15rem); color: #4a5568; }
+    .card p { font-size: clamp(0.95rem, 1.3vw, 1.15rem); color: var(--muted); }
 
     /* Takeaways slide */
     .takeaways {
@@ -98,15 +100,15 @@
       align-content: center;
     }
     .takeaway {
-      background: #fff;
-      border: 1px solid #e1e5ec;
-      border-top: 5px solid #f28c28;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 5px solid var(--accent);
       border-radius: 12px;
       padding: 3vh 1.8vw;
     }
     .takeaway h3 {
       font-size: clamp(1.1rem, 1.8vw, 1.6rem);
-      color: #1e3a5f;
+      color: var(--heading);
       margin-bottom: 1vh;
     }
     .takeaway p { font-size: clamp(0.95rem, 1.25vw, 1.15rem); line-height: 1.55; }
@@ -114,7 +116,7 @@
     .back {
       align-self: flex-start;
       margin-top: 3vh;
-      color: #1e3a5f;
+      color: var(--heading);
       font-weight: 600;
       text-decoration: none;
       font-size: 1.05rem;
@@ -123,12 +125,14 @@
 
     /* Placeholder text: replace with your own words */
     .placeholder {
-      background: #fff4c2;
-      color: #6b5500;
+      background: var(--ph-bg);
+      color: var(--ph-text);
       font-style: italic;
       padding: 0 0.25rem;
       border-radius: 3px;
     }
+
+    .theme-switch.on-page { position: fixed; top: 1.25rem; right: 1.5rem; z-index: 5; }
 
     @media (max-width: 800px) {
       .hub, .takeaways { grid-template-columns: 1fr; }
@@ -136,6 +140,7 @@
   </style>
 </head>
 <body>
+  <button type="button" class="theme-switch on-page" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"><span class="knob"></span></span>Dark mode</button>
 
   <!-- SLIDE 2: TAKEAWAYS (shown when the URL ends in #takeaways) -->
   <section class="slide" id="takeaways">
