@@ -1,0 +1,20 @@
+{
+  // Cloudflare Worker config for HouseFoodStock.
+  // Static pages in public/ (index.html, presentation.html, tool.html) are served as assets;
+  // anything under /api/ is handled by src/worker.js, which talks to the D1 database.
+  "name": "housefoodstock",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "housefoodstock-db",
+      "database_id": "8dfdacb7-7070-43de-94b6-7f503e243000"
+    }
+  ]
+}

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HouseFoodStock · Kitchen Tracker</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1f2a24;
+      background: #f6f4ee;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+    header {
+      background: #2f5d46;
+      color: #fff;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    header h1 { font-size: 1.25rem; }
+    header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
+    header a:hover { text-decoration: underline; }
+    .me {
+      display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;
+    }
+    .me input {
+      width: 9rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: none; font: inherit; color: #1f2a24;
+    }
+
+    main { max-width: 900px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+
+    .summary {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;
+    }
+    .stat {
+      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.8rem 1rem;
+    }
+    .stat .n { font-size: 1.7rem; font-weight: 700; color: #2f5d46; line-height: 1.1; }
+    .stat .n.warn { color: #b45309; }
+    .stat .label { font-size: 0.85rem; color: #4a564f; }
+
+    nav.tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
+    nav.tabs button {
+      flex: 1; padding: 0.7rem 0.5rem; border: 1px solid #cfd9d2; background: #fff;
+      border-radius: 8px; font: inherit; font-weight: 600; color: #2f5d46; cursor: pointer;
+    }
+    nav.tabs button[aria-selected="true"] { background: #2f5d46; color: #fff; border-color: #2f5d46; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    form.add {
+      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.9rem;
+      display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; margin-bottom: 1.25rem;
+    }
+    form.add label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a564f; gap: 0.2rem; }
+    form.add .grow { flex: 1 1 11rem; }
+    input, select {
+      font: inherit; font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid #cfd2c8;
+      border-radius: 6px; background: #fff; color: inherit; min-width: 0;
+    }
+    input[type="number"] { width: 5rem; }
+    button.primary {
+      font: inherit; font-weight: 600; background: #2f5d46; color: #fff; border: none;
+      border-radius: 6px; padding: 0.55rem 1rem; cursor: pointer;
+    }
+    button.primary:hover { background: #24493a; }
+    button.small {
+      font: inherit; font-size: 0.85rem; background: #fff; color: #2f5d46; border: 1px solid #cfd9d2;
+      border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; white-space: nowrap;
+    }
+    button.small:hover { border-color: #2f5d46; }
+    button.small.danger { color: #9b2c2c; }
+
+    h2.group {
+      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #2f5d46;
+      margin: 1rem 0 0.4rem;
+    }
+    ul.list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+    ul.list li {
+      background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.7rem 0.9rem;
+      display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
+    }
+    ul.list li.expired { border-left: 5px solid #b91c1c; }
+    ul.list li.soon { border-left: 5px solid #d97706; }
+    .name { font-weight: 600; flex: 1 1 8rem; }
+    .meta { font-size: 0.85rem; color: #4a564f; }
+    .badge {
+      font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px;
+    }
+    .badge.expired { background: #fee2e2; color: #991b1b; }
+    .badge.soon { background: #fef3c7; color: #92400e; }
+    .qty { display: flex; align-items: center; gap: 0.3rem; }
+    .qty span { min-width: 1.6rem; text-align: center; font-weight: 600; }
+    .actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+
+    .bought-form {
+      flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end;
+      padding-top: 0.6rem; border-top: 1px dashed #e2ded3; margin-top: 0.2rem;
+    }
+    .bought-form label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a564f; gap: 0.2rem; }
+
+    .totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+    .total { background: #fff; border: 1px solid #e2ded3; border-radius: 10px; padding: 0.7rem 0.9rem; }
+    .total .who { font-weight: 700; }
+    .total .amt { font-size: 1.4rem; color: #2f5d46; font-weight: 700; }
+
+    .empty { color: #6b746e; font-style: italic; padding: 0.5rem 0.2rem; }
+    .status { font-size: 0.8rem; color: #6b746e; text-align: right; margin-top: 1.5rem; }
+    .error {
+      background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 0.6rem 0.9rem;
+      margin-bottom: 1rem; display: none;
+    }
+
+    @media (max-width: 560px) {
+      .summary .stat { padding: 0.6rem 0.7rem; }
+      .stat .n { font-size: 1.4rem; }
+      nav.tabs button { font-size: 0.9rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="presentation.html">&larr; Back</a>
+    <h1>HouseFoodStock</h1>
+    <label class="me">I am <input id="me" placeholder="your name" autocomplete="given-name"></label>
+  </header>
+
+  <main>
+    <div class="error" id="error"></div>
+
+    <div class="summary">
+      <div class="stat"><div class="n" id="s-items">–</div><div class="label">items in stock</div></div>
+      <div class="stat"><div class="n warn" id="s-soon">–</div><div class="label">expiring in 3 days</div></div>
+      <div class="stat"><div class="n" id="s-list">–</div><div class="label">on shopping list</div></div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="stock" aria-selected="true">What we have</button>
+      <button role="tab" data-tab="shopping" aria-selected="false">Shopping list</button>
+      <button role="tab" data-tab="bought" aria-selected="false">Who bought what</button>
+    </nav>
+
+    <!-- WHAT WE HAVE -->
+    <section class="panel active" id="panel-stock">
+      <form class="add" id="add-item">
+        <label class="grow">Item<input name="name" required maxlength="80" placeholder="e.g. Milk"></label>
+        <label>Where
+          <select name="location">
+            <option>Fridge</option><option>Freezer</option><option selected>Pantry</option>
+          </select>
+        </label>
+        <label>Qty<input name="qty" type="number" min="0" max="9999" value="1"></label>
+        <label>Expires<input name="expires" type="date"></label>
+        <button class="primary" type="submit">Add</button>
+      </form>
+      <div id="stock-list"></div>
+    </section>
+
+    <!-- SHOPPING LIST -->
+    <section class="panel" id="panel-shopping">
+      <form class="add" id="add-shopping">
+        <label class="grow">Need to buy<input name="name" required maxlength="80" placeholder="e.g. Eggs"></label>
+        <label class="grow">Note<input name="note" maxlength="80" placeholder="optional, e.g. 1 dozen"></label>
+        <button class="primary" type="submit">Add to list</button>
+      </form>
+      <ul class="list" id="shopping-list"></ul>
+    </section>
+
+    <!-- WHO BOUGHT WHAT -->
+    <section class="panel" id="panel-bought">
+      <div class="totals" id="totals"></div>
+      <form class="add" id="add-purchase">
+        <label class="grow">Item<input name="item" required maxlength="80" placeholder="e.g. Groceries at Safeway"></label>
+        <label>Price ($)<input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+        <button class="primary" type="submit">Log purchase</button>
+      </form>
+      <ul class="list" id="purchase-list"></ul>
+    </section>
+
+    <p class="status" id="status"></p>
+  </main>
+
+  <script>
+    let state = { items: [], shopping: [], purchases: [], totals: [] };
+    let openBought = null; // id of shopping item whose "bought" form is open
+
+    // ---- your name (remembered on this device) ----
+    const meInput = document.getElementById('me');
+    try { meInput.value = localStorage.getItem('hfs-name') || ''; } catch (e) {}
+    meInput.addEventListener('input', () => {
+      try { localStorage.setItem('hfs-name', meInput.value.trim()); } catch (e) {}
+    });
+    const me = () => meInput.value.trim();
+
+    // ---- helpers ----
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmtMoney = n => '$' + Number(n || 0).toFixed(2);
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const t = new Date(); t.setHours(0, 0, 0, 0);
+      return Math.round((new Date(y, m - 1, d) - t) / 86400000);
+    }
+    function fmtDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    }
+    function showError(msg) {
+      const el = document.getElementById('error');
+      el.textContent = msg; el.style.display = msg ? 'block' : 'none';
+    }
+
+    async function api(method, path, data) {
+      try {
+        const res = await fetch('/api/' + path, {
+          method,
+          headers: data ? { 'content-type': 'application/json' } : {},
+          body: data ? JSON.stringify(data) : undefined,
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(out.error || 'Request failed');
+        state = out; showError('');
+        render();
+        document.getElementById('status').textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+        return true;
+      } catch (e) {
+        showError(e.message === 'Failed to fetch' ? "Can't reach the server. Check your connection." : e.message);
+        return false;
+      }
+    }
+    const refresh = () => api('GET', 'state');
+
+    // ---- rendering ----
+    function render() {
+      const soonCount = state.items.filter(i => { const d = daysUntil(i.expires); return d !== null && d <= 3; }).length;
+      document.getElementById('s-items').textContent = state.items.length;
+      document.getElementById('s-soon').textContent = soonCount;
+      document.getElementById('s-list').textContent = state.shopping.length;
+      renderStock(); renderShopping(); renderBought();
+    }
+
+    function renderStock() {
+      const wrap = document.getElementById('stock-list');
+      if (!state.items.length) { wrap.innerHTML = '<p class="empty">Nothing tracked yet. Add what’s in your kitchen above.</p>'; return; }
+      let html = '';
+      for (const loc of ['Fridge', 'Freezer', 'Pantry']) {
+        const rows = state.items.filter(i => i.location === loc);
+        if (!rows.length) continue;
+        html += `<h2 class="group">${loc}</h2><ul class="list">`;
+        for (const i of rows) {
+          const d = daysUntil(i.expires);
+          let cls = '', badge = '';
+          if (d !== null && d < 0) { cls = 'expired'; badge = '<span class="badge expired">Expired</span>'; }
+          else if (d !== null && d <= 3) { cls = 'soon'; badge = `<span class="badge soon">${d === 0 ? 'Today' : d === 1 ? 'Tomorrow' : d + ' days'}</span>`; }
+          const exp = i.expires ? `expires ${fmtDate(i.expires)}` : 'no expiry date';
+          const who = i.added_by ? ` · added by ${esc(i.added_by)}` : '';
+          html += `<li class="${cls}">
+            <span class="name">${esc(i.name)} ${badge}<br><span class="meta">${exp}${who}</span></span>
+            <span class="qty">
+              <button class="small" data-act="dec" data-id="${i.id}" aria-label="One less">−</button>
+              <span>${i.qty}</span>
+              <button class="small" data-act="inc" data-id="${i.id}" aria-label="One more">+</button>
+            </span>
+            <span class="actions">
+              <button class="small" data-act="restock" data-id="${i.id}">Used up → list</button>
+              <button class="small danger" data-act="remove" data-id="${i.id}">Remove</button>
+            </span>
+          </li>`;
+        }
+        html += '</ul>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    function renderShopping() {
+      const ul = document.getElementById('shopping-list');
+      if (!state.shopping.length) { ul.innerHTML = '<p class="empty">The list is empty.</p>'; return; }
+      ul.innerHTML = state.shopping.map(s => {
+        const note = s.note ? esc(s.note) : '';
+        const who = s.added_by ? `added by ${esc(s.added_by)}` : '';
+        const meta = [note, who].filter(Boolean).join(' · ');
+        const form = openBought === s.id ? `
+          <form class="bought-form" data-id="${s.id}">
+            <label>Price ($)<input name="price" type="number" min="0" step="0.01" placeholder="0.00"></label>
+            <label>Put in
+              <select name="location"><option>Fridge</option><option>Freezer</option><option selected>Pantry</option></select>
+            </label>
+            <label>Qty<input name="qty" type="number" min="0" max="9999" value="1"></label>
+            <label>Expires<input name="expires" type="date"></label>
+            <button class="primary" type="submit">Save</button>
+            <button class="small" type="button" data-act="cancel-bought">Cancel</button>
+          </form>` : '';
+        return `<li>
+          <span class="name">${esc(s.name)}${meta ? `<br><span class="meta">${meta}</span>` : ''}</span>
+          <span class="actions">
+            <button class="small" data-act="bought" data-id="${s.id}">I bought it</button>
+            <button class="small danger" data-act="unlist" data-id="${s.id}">Remove</button>
+          </span>${form}
+        </li>`;
+      }).join('');
+      const f = ul.querySelector('.bought-form input[name="price"]');
+      if (f) f.focus();
+    }
+
+    function renderBought() {
+      const t = document.getElementById('totals');
+      t.innerHTML = state.totals.length
+        ? state.totals.map(x => `<div class="total"><div class="who">${esc(x.buyer)}</div><div class="amt">${fmtMoney(x.total)}</div><div class="meta">${x.count} purchase${x.count === 1 ? '' : 's'}</div></div>`).join('')
+        : '<p class="empty">No purchases logged yet.</p>';
+      const ul = document.getElementById('purchase-list');
+      ul.innerHTML = state.purchases.map(p => `<li>
+          <span class="name">${esc(p.item)}<br><span class="meta">${esc(p.buyer)} · ${fmtDate(p.bought_on)}</span></span>
+          <strong>${fmtMoney(p.price)}</strong>
+          <button class="small danger" data-act="unlog" data-id="${p.id}">Delete</button>
+        </li>`).join('');
+    }
+
+    // ---- events ----
+    document.querySelectorAll('nav.tabs button').forEach(btn => btn.addEventListener('click', () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.setAttribute('aria-selected', b === btn));
+      document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + btn.dataset.tab));
+    }));
+
+    function needName() {
+      if (me()) return false;
+      showError('Type your name in the "I am" box at the top first.');
+      meInput.focus();
+      return true;
+    }
+
+    document.getElementById('add-item').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const ok = await api('POST', 'items', {
+        name: f.name.value, location: f.location.value, qty: f.qty.value, expires: f.expires.value, added_by: me(),
+      });
+      if (ok) { f.name.value = ''; f.qty.value = 1; f.expires.value = ''; f.name.focus(); }
+    });
+
+    document.getElementById('add-shopping').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const ok = await api('POST', 'shopping', { name: f.name.value, note: f.note.value, added_by: me() });
+      if (ok) { f.name.value = ''; f.note.value = ''; f.name.focus(); }
+    });
+
+    document.getElementById('add-purchase').addEventListener('submit', async e => {
+      e.preventDefault();
+      if (needName()) return;
+      const f = e.target;
+      const ok = await api('POST', 'purchases', { item: f.item.value, price: f.price.value, buyer: me(), bought_on: todayStr() });
+      if (ok) { f.item.value = ''; f.price.value = ''; }
+    });
+
+    document.addEventListener('submit', async e => {
+      if (!e.target.classList.contains('bought-form')) return;
+      e.preventDefault();
+      if (needName()) return;
+      const f = e.target;
+      const ok = await api('POST', `shopping/${f.dataset.id}/bought`, {
+        buyer: me(), bought_on: todayStr(), price: f.price.value, location: f.location.value, qty: f.qty.value, expires: f.expires.value,
+      });
+      if (ok) openBought = null, render();
+    });
+
+    document.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const item = state.items.find(i => i.id === id);
+      switch (btn.dataset.act) {
+        case 'inc': api('PATCH', `items/${id}`, { qty: item.qty + 1 }); break;
+        case 'dec': if (item.qty > 0) api('PATCH', `items/${id}`, { qty: item.qty - 1 }); break;
+        case 'restock': api('DELETE', `items/${id}?restock=1&by=${encodeURIComponent(me())}`); break;
+        case 'remove': api('DELETE', `items/${id}`); break;
+        case 'unlist': api('DELETE', `shopping/${id}`); break;
+        case 'unlog': api('DELETE', `purchases/${id}`); break;
+        case 'bought': openBought = openBought === id ? null : id; renderShopping(); break;
+        case 'cancel-bought': openBought = null; renderShopping(); break;
+      }
+    });
+
+    // Keep everyone in sync: refresh when you come back to the tab, and every 20s
+    // (skipped while a "bought" form is open so it doesn't wipe what you're typing).
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && openBought === null) refresh(); });
+    setInterval(() => { if (!document.hidden && openBought === null) refresh(); }, 20000);
+
+    refresh();
+  </script>
+</body>
+</html>
