@@ -1,0 +1,101 @@
+/* StockMate colors, shared by every page.
+   Light mode is navy + citrus; dark mode is "Midnight navy". */
+:root {
+  color-scheme: light;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --input-bg: #ffffff;
+  --text: #18243a;
+  --muted: #4a5568;
+  --faint: #6b7280;
+  --border: #e1e5ec;
+  --border-2: #d3dae5;
+  --brand: #1e3a5f;          /* header bar */
+  --heading: #1e3a5f;
+  --tab-on: #1e3a5f;
+  --accent: #f28c28;
+  --accent-hover: #e07a14;
+  --on-accent: #18243a;
+  --footer: #eceff4;
+  --exp-bg: #fee2e2;  --exp-text: #991b1b;  --exp-border: #b91c1c;
+  --soon-bg: #fef3c7; --soon-text: #92400e; --soon-border: #d97706;
+  --warn-num: #b45309;
+  --danger-text: #9b2c2c;
+  --ph-bg: #fff4c2;   --ph-text: #6b5500;
+  --toast-bg: #18243a; --toast-text: #ffffff;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1a2b;
+  --surface: #17243a;
+  --input-bg: #0f1a2b;
+  --text: #e6edf7;
+  --muted: #9fb0c8;
+  --faint: #8396b1;
+  --border: #26354f;
+  --border-2: #34486b;
+  --brand: #132341;
+  --heading: #dbe6f5;
+  --tab-on: #2c4a78;
+  --accent: #f5a04a;
+  --accent-hover: #f7b36b;
+  --on-accent: #0f1a2b;
+  --footer: #132341;
+  --exp-bg: #3b1d22;  --exp-text: #fca5a5;  --exp-border: #f87171;
+  --soon-bg: #3a2e12; --soon-text: #fcd34d; --soon-border: #fbbf24;
+  --warn-num: #fbbf24;
+  --danger-text: #fca5a5;
+  --ph-bg: #3a3212;   --ph-text: #fde68a;
+  --toast-bg: #e6edf7; --toast-text: #0f1a2b;
+  --shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --hover-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+body { transition: background-color 0.25s, color 0.25s; }
+
+/* ---- Light/dark switch: a circle that slides inside an oval ---- */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+}
+.theme-switch .track {
+  position: relative;
+  width: 48px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  transition: background-color 0.25s, border-color 0.25s;
+  flex: none;
+}
+.theme-switch .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  transition: transform 0.25s ease;
+}
+.theme-switch[aria-checked="true"] .track { background: var(--accent); border-color: var(--accent); }
+.theme-switch[aria-checked="true"] .knob { transform: translateX(22px); }
+.theme-switch:focus-visible .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* On pages without a navy header bar (the presentation), the switch sits on the page itself */
+.theme-switch.on-page { color: var(--heading); }
+.theme-switch.on-page .track { background: var(--border-2); border-color: var(--border-2); }
+.theme-switch.on-page[aria-checked="true"] .track { background: var(--accent); border-color: var(--accent); }

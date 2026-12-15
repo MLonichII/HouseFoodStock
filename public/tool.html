@@ -4,17 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Tool</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #18243a;
-      background: #f7f8fa;
+      color: var(--text);
+      background: var(--bg);
       line-height: 1.45;
       min-height: 100vh;
     }
     header {
-      background: #1e3a5f;
+      background: var(--brand);
       color: #fff;
       padding: 0.9rem 1.25rem;
       display: flex;
@@ -26,11 +28,12 @@
     header h1 { font-size: 1.25rem; }
     header a { color: #fff; text-decoration: none; font-weight: 600; font-size: 0.95rem; }
     header a:hover { text-decoration: underline; }
+    .header-right { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; }
     .me {
       display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem;
     }
     .me input {
-      width: 9rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: none; font: inherit; color: #18243a;
+      width: 9rem; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.35); font: inherit; color: var(--text); background: var(--surface);
     }
 
     main { max-width: 900px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
@@ -39,84 +42,97 @@
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem;
     }
     .stat {
-      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.8rem 1rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem 1rem;
     }
-    .stat .n { font-size: 1.7rem; font-weight: 700; color: #1e3a5f; line-height: 1.1; }
-    .stat .n.warn { color: #b45309; }
-    .stat .label { font-size: 0.85rem; color: #4a5568; }
+    .stat .n { font-size: 1.7rem; font-weight: 700; color: var(--heading); line-height: 1.1; }
+    .stat .n.warn { color: var(--warn-num); }
+    .stat .label { font-size: 0.85rem; color: var(--muted); }
 
     nav.tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; }
     nav.tabs button {
-      flex: 1; padding: 0.7rem 0.5rem; border: 1px solid #d3dae5; background: #fff;
-      border-radius: 8px; font: inherit; font-weight: 600; color: #1e3a5f; cursor: pointer;
+      flex: 1; padding: 0.7rem 0.5rem; border: 1px solid var(--border-2); background: var(--surface);
+      border-radius: 8px; font: inherit; font-weight: 600; color: var(--heading); cursor: pointer;
     }
-    nav.tabs button[aria-selected="true"] { background: #1e3a5f; color: #fff; border-color: #1e3a5f; }
+    nav.tabs button[aria-selected="true"] { background: var(--tab-on); color: #fff; border-color: var(--tab-on); }
 
     .panel { display: none; }
     .panel.active { display: block; }
 
     form.add {
-      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.9rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem;
       display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end; margin-bottom: 1.25rem;
     }
-    form.add label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a5568; gap: 0.2rem; }
+    form.add label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 0.2rem; }
     form.add .grow { flex: 1 1 11rem; }
     input, select {
-      font: inherit; font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid #cfd6e0;
-      border-radius: 6px; background: #fff; color: inherit; min-width: 0;
+      font: inherit; font-size: 1rem; padding: 0.5rem 0.55rem; border: 1px solid var(--border-2);
+      border-radius: 6px; background: var(--input-bg); color: inherit; min-width: 0;
     }
     input[type="number"] { width: 5rem; }
     button.primary {
-      font: inherit; font-weight: 600; background: #f28c28; color: #18243a; border: none;
+      font: inherit; font-weight: 600; background: var(--accent); color: var(--on-accent); border: none;
       border-radius: 6px; padding: 0.55rem 1rem; cursor: pointer;
     }
-    button.primary:hover { background: #e07a14; }
+    button.primary:hover { background: var(--accent-hover); }
     button.small {
-      font: inherit; font-size: 0.85rem; background: #fff; color: #1e3a5f; border: 1px solid #d3dae5;
+      font: inherit; font-size: 0.85rem; background: var(--surface); color: var(--heading); border: 1px solid var(--border-2);
       border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; white-space: nowrap;
     }
-    button.small:hover { border-color: #1e3a5f; }
-    button.small.danger { color: #9b2c2c; }
+    button.small:hover { border-color: var(--heading); }
+    button.small.danger { color: var(--danger-text); }
 
     h2.group {
-      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: #1e3a5f;
+      font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--heading);
       margin: 1rem 0 0.4rem;
     }
     ul.list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
     ul.list li {
-      background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.7rem 0.9rem;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem;
       display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;
     }
-    ul.list li.expired { border-left: 5px solid #b91c1c; }
-    ul.list li.soon { border-left: 5px solid #d97706; }
+    ul.list li.expired { border-left: 5px solid var(--exp-border); }
+    ul.list li.soon { border-left: 5px solid var(--soon-border); }
     .name { font-weight: 600; flex: 1 1 8rem; }
-    .meta { font-size: 0.85rem; color: #4a5568; }
+    .meta { font-size: 0.85rem; color: var(--muted); }
     .badge {
       font-size: 0.75rem; font-weight: 700; padding: 0.1rem 0.45rem; border-radius: 999px;
     }
-    .badge.expired { background: #fee2e2; color: #991b1b; }
-    .badge.soon { background: #fef3c7; color: #92400e; }
+    .badge.expired { background: var(--exp-bg); color: var(--exp-text); }
+    .badge.soon { background: var(--soon-bg); color: var(--soon-text); }
     .qty { display: flex; align-items: center; gap: 0.3rem; }
     .qty span { min-width: 1.6rem; text-align: center; font-weight: 600; }
     .actions { display: flex; gap: 0.35rem; flex-wrap: wrap; }
 
     .bought-form {
       flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-end;
-      padding-top: 0.6rem; border-top: 1px dashed #e1e5ec; margin-top: 0.2rem;
+      padding-top: 0.6rem; border-top: 1px dashed var(--border); margin-top: 0.2rem;
     }
-    .bought-form label { display: flex; flex-direction: column; font-size: 0.8rem; color: #4a5568; gap: 0.2rem; }
+    .bought-form label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--muted); gap: 0.2rem; }
 
     .totals { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
-    .total { background: #fff; border: 1px solid #e1e5ec; border-radius: 10px; padding: 0.7rem 0.9rem; }
+    .total { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.9rem; }
     .total .who { font-weight: 700; }
-    .total .amt { font-size: 1.4rem; color: #1e3a5f; font-weight: 700; }
+    .total .amt { font-size: 1.4rem; color: var(--heading); font-weight: 700; }
 
-    .empty { color: #6b7280; font-style: italic; padding: 0.5rem 0.2rem; }
-    .status { font-size: 0.8rem; color: #6b7280; text-align: right; margin-top: 1.5rem; }
+    .empty { color: var(--faint); font-style: italic; padding: 0.5rem 0.2rem; }
+    .status { font-size: 0.8rem; color: var(--faint); text-align: right; margin-top: 1.5rem; }
     .error {
-      background: #fee2e2; color: #991b1b; border-radius: 8px; padding: 0.6rem 0.9rem;
+      background: var(--exp-bg); color: var(--exp-text); border-radius: 8px; padding: 0.6rem 0.9rem;
       margin-bottom: 1rem; display: none;
     }
+
+    /* Item name suggestions */
+    .suggest-wrap { position: relative; }
+    .suggest {
+      position: absolute; left: 0; right: 0; top: 100%; margin-top: 4px; z-index: 15;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border-2);
+      border-radius: 8px; box-shadow: var(--hover-shadow); list-style: none; overflow: hidden;
+    }
+    .suggest[hidden] { display: none; }
+    .suggest li { padding: 0.5rem 0.7rem; cursor: pointer; font-size: 0.95rem; }
+    .suggest li .where { color: var(--faint); font-size: 0.8rem; margin-left: 0.4rem; }
+    .suggest li.active, .suggest li:hover { background: var(--accent); color: var(--on-accent); }
+    .suggest li.active .where, .suggest li:hover .where { color: var(--on-accent); }
 
     /* Search */
     .search { margin: -0.5rem 0 0.5rem; }
@@ -125,13 +141,13 @@
     /* Undo toast */
     .toast {
       position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%);
-      background: #18243a; color: #fff; border-radius: 10px; padding: 0.7rem 0.8rem 0.7rem 1.1rem;
+      background: var(--toast-bg); color: var(--toast-text); border-radius: 10px; padding: 0.7rem 0.8rem 0.7rem 1.1rem;
       display: flex; align-items: center; gap: 1rem; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
       max-width: calc(100% - 2rem); z-index: 20;
     }
     .toast[hidden] { display: none; }
     .toast button {
-      font: inherit; font-weight: 700; background: #f28c28; color: #18243a; border: none;
+      font: inherit; font-weight: 700; background: var(--accent); color: var(--on-accent); border: none;
       border-radius: 6px; padding: 0.35rem 0.9rem; cursor: pointer;
     }
 
@@ -142,11 +158,11 @@
     }
     .modal-back[hidden] { display: none; }
     .modal {
-      background: #fff; border-radius: 14px; padding: 1.5rem; width: 100%; max-width: 380px;
+      background: var(--surface); border-radius: 14px; padding: 1.5rem; width: 100%; max-width: 380px;
       display: flex; flex-direction: column; gap: 0.75rem;
     }
-    .modal h2 { color: #1e3a5f; font-size: 1.4rem; }
-    .modal p { color: #4a5568; font-size: 0.95rem; }
+    .modal h2 { color: var(--heading); font-size: 1.4rem; }
+    .modal p { color: var(--muted); font-size: 0.95rem; }
 
     @media (max-width: 560px) {
       .summary .stat { padding: 0.6rem 0.7rem; }
@@ -159,7 +175,10 @@
   <header>
     <a href="presentation.html">&larr; Back</a>
     <h1>StockMate</h1>
-    <label class="me">I am <input id="me" placeholder="your name" autocomplete="given-name"></label>
+    <div class="header-right">
+      <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"><span class="knob"></span></span>Dark mode</button>
+      <label class="me">I am <input id="me" placeholder="your name" autocomplete="given-name"></label>
+    </div>
   </header>
 
   <main>
@@ -180,7 +199,7 @@
     <!-- WHAT WE HAVE -->
     <section class="panel active" id="panel-stock">
       <form class="add" id="add-item">
-        <label class="grow">Item<input name="name" required maxlength="80" placeholder="e.g. Milk" list="known-names" autocomplete="off"></label>
+        <label class="grow">Item<input name="name" required maxlength="80" placeholder="e.g. Milk" autocomplete="off" data-suggest></label>
         <label>Where
           <select name="location">
             <option>Fridge</option><option>Freezer</option><option selected>Pantry</option>
@@ -197,7 +216,7 @@
     <!-- SHOPPING LIST -->
     <section class="panel" id="panel-shopping">
       <form class="add" id="add-shopping">
-        <label class="grow">Need to buy<input name="name" required maxlength="80" placeholder="e.g. Eggs" list="known-names" autocomplete="off"></label>
+        <label class="grow">Need to buy<input name="name" required maxlength="80" placeholder="e.g. Eggs" autocomplete="off" data-suggest></label>
         <label class="grow">Note<input name="note" maxlength="80" placeholder="optional, e.g. 1 dozen"></label>
         <button class="primary" type="submit">Add to list</button>
       </form>
@@ -218,8 +237,6 @@
     <p class="status" id="status"></p>
   </main>
 
-  <!-- Item name suggestions (filled from things you've added before) -->
-  <datalist id="known-names"></datalist>
 
   <!-- Undo bar shown after removing something -->
   <div class="toast" id="toast" role="status" hidden>
@@ -275,14 +292,60 @@
       knownLoc[key] = { name: name.trim(), location: location || (knownLoc[key] && knownLoc[key].location) || '' };
       try { localStorage.setItem('hfs-known', JSON.stringify(knownLoc)); } catch (e) {}
     }
+    let suggestionNames = [];
     function updateSuggestions() {
       const names = new Map();
       for (const v of Object.values(knownLoc)) names.set(v.name.toLowerCase(), v.name);
       for (const i of state.items) names.set(i.name.toLowerCase(), i.name);
       for (const s of state.shopping) names.set(s.name.toLowerCase(), s.name);
       for (const p of state.purchases) names.set(p.item.toLowerCase(), p.item);
-      document.getElementById('known-names').innerHTML =
-        [...names.values()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}">`).join('');
+      suggestionNames = [...names.values()].sort((a, b) => a.localeCompare(b));
+    }
+
+    // Suggestion list drawn by StockMate (matches light and dark mode, unlike the browser's own)
+    function attachSuggest(input, onPick) {
+      const label = input.closest('label');
+      label.classList.add('suggest-wrap');
+      const ul = document.createElement('ul');
+      ul.className = 'suggest'; ul.hidden = true; ul.setAttribute('role', 'listbox');
+      label.appendChild(ul);
+      let matches = [], active = -1;
+      function close() { ul.hidden = true; active = -1; }
+      function show() {
+        const q = input.value.trim().toLowerCase();
+        if (!q) return close();
+        const starts = suggestionNames.filter(n => n.toLowerCase().startsWith(q));
+        const contains = suggestionNames.filter(n => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q));
+        matches = [...starts, ...contains].filter(n => n.toLowerCase() !== q).slice(0, 6);
+        if (!matches.length) return close();
+        active = -1;
+        ul.innerHTML = matches.map((n, i) => {
+          const where = lastLocationFor(n);
+          return `<li role="option" data-i="${i}">${esc(n)}${where ? `<span class="where">${esc(where)}</span>` : ''}</li>`;
+        }).join('');
+        ul.hidden = false;
+      }
+      function pick(i) {
+        input.value = matches[i];
+        close();
+        if (onPick) onPick(matches[i]);
+      }
+      function highlight() {
+        [...ul.children].forEach((li, i) => li.classList.toggle('active', i === active));
+      }
+      input.addEventListener('input', show);
+      input.addEventListener('blur', () => setTimeout(close, 120));
+      input.addEventListener('keydown', e => {
+        if (ul.hidden) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); active = (active + 1) % matches.length; highlight(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); active = (active - 1 + matches.length) % matches.length; highlight(); }
+        else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
+        else if (e.key === 'Escape') close();
+      });
+      ul.addEventListener('mousedown', e => {
+        const li = e.target.closest('li');
+        if (li) { e.preventDefault(); pick(Number(li.dataset.i)); }
+      });
     }
     function lastLocationFor(name) {
       const key = name.trim().toLowerCase();
@@ -473,10 +536,14 @@
     document.getElementById('search').addEventListener('input', e => { searchTerm = e.target.value; renderStock(); });
 
     // Picking a name you've used before fills in where it's usually kept
-    document.querySelector('#add-item [name=name]').addEventListener('change', e => {
-      const loc = lastLocationFor(e.target.value);
+    function fillLocation(name) {
+      const loc = lastLocationFor(name);
       if (loc) document.querySelector('#add-item [name=location]').value = loc;
-    });
+    }
+    const itemName = document.querySelector('#add-item [name=name]');
+    attachSuggest(itemName, fillLocation);
+    itemName.addEventListener('change', e => fillLocation(e.target.value));
+    attachSuggest(document.querySelector('#add-shopping [name=name]'));
 
     document.getElementById('add-item').addEventListener('submit', async e => {
       e.preventDefault();

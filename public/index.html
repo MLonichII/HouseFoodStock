@@ -4,19 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Home Page</title>
+  <link rel="stylesheet" href="theme.css">
+  <script src="theme.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #18243a;
-      background: #f7f8fa;
+      color: var(--text);
+      background: var(--bg);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
       line-height: 1.6;
     }
     header {
-      background: #1e3a5f;
+      background: var(--brand);
       color: #fff;
       padding: 1.25rem 2rem;
     }
@@ -27,6 +29,7 @@
       gap: 1rem;
     }
     header h1 { font-size: 1.5rem; letter-spacing: 0.02em; }
+    .header-right { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; justify-content: flex-end; }
     .nav-link {
       color: #fff;
       text-decoration: none;
@@ -44,8 +47,8 @@
       padding: 2.5rem 2rem 3rem;
     }
     section {
-      background: #fff;
-      border: 1px solid #e1e5ec;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1.5rem 1.75rem;
       margin-bottom: 1.5rem;
@@ -54,7 +57,7 @@
       font-size: 0.85rem;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #1e3a5f;
+      color: var(--heading);
       margin-bottom: 0.75rem;
     }
     .problem h3 { font-size: 1rem; margin-top: 1rem; margin-bottom: 0.25rem; }
@@ -62,20 +65,20 @@
     .solution p { margin-bottom: 0.75rem; }
     .button {
       display: inline-block;
-      background: #f28c28;
-      color: #18243a;
+      background: var(--accent);
+      color: var(--on-accent);
       text-decoration: none;
       padding: 0.6rem 1.1rem;
       border-radius: 6px;
       font-weight: 600;
     }
-    .button:hover { background: #e07a14; }
+    .button:hover { background: var(--accent-hover); }
     .results h3 { font-size: 1rem; margin-top: 1rem; margin-bottom: 0.25rem; }
     .results h3:first-of-type { margin-top: 0; }
     /* Placeholder text: replace before grading */
     .placeholder {
-      background: #fff4c2;
-      color: #6b5500;
+      background: var(--ph-bg);
+      color: var(--ph-text);
       font-style: italic;
       padding: 0 0.25rem;
       border-radius: 3px;
@@ -83,16 +86,19 @@
     footer {
       text-align: center;
       padding: 1.25rem;
-      background: #eceff4;
+      background: var(--footer);
       font-size: 0.9rem;
-      color: #4a5568;
+      color: var(--muted);
     }
   </style>
 </head>
 <body>
   <header>
     <h1>StockMate</h1>
-    <a class="nav-link" href="presentation.html">Presentation &rarr;</a>
+    <div class="header-right">
+      <button type="button" class="theme-switch" role="switch" aria-checked="false" aria-label="Dark mode"><span class="track"><span class="knob"></span></span>Dark mode</button>
+      <a class="nav-link" href="presentation.html">Presentation &rarr;</a>
+    </div>
   </header>
 
   <main>
