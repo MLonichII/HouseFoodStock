@@ -1,4 +1,4 @@
-// HouseFoodStock API
+// StockMate API
 // Handles /api/* requests and stores everything in the D1 database bound as env.DB.
 // Every other path falls through to the static pages (index.html, tool.html, ...).
 

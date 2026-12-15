@@ -1,4 +1,4 @@
--- HouseFoodStock database (Cloudflare D1: housefoodstock-db)
+-- StockMate database (Cloudflare D1: housefoodstock-db)
 
 -- What's in the house right now
 CREATE TABLE IF NOT EXISTS items (

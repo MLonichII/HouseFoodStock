@@ -1,5 +1,7 @@
 {
-  // Cloudflare Worker config for HouseFoodStock.
+  // Cloudflare Worker config for StockMate.
+  // (The Worker and database keep their original "housefoodstock" names because
+  // Cloudflare uses those names to find them. Renaming them here would break deploys.)
   // Static pages in public/ (index.html, presentation.html, tool.html) are served as assets;
   // anything under /api/ is handled by src/worker.js, which talks to the D1 database.
   "name": "housefoodstock",
