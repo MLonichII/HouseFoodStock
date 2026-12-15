@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HouseFoodStock</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #1f2a24;
+      background: #f6f4ee;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.6;
+    }
+    header {
+      background: #2f5d46;
+      color: #fff;
+      padding: 1.25rem 2rem;
+    }
+    header h1 { font-size: 1.5rem; letter-spacing: 0.02em; }
+    main {
+      flex: 1;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+    main h2 { font-size: 2rem; margin-bottom: 1rem; color: #2f5d46; }
+    main p { margin-bottom: 1.5rem; font-size: 1.1rem; }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #e2ded3;
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .card h3 { font-size: 1.1rem; margin-bottom: 0.4rem; }
+    .card p { font-size: 0.95rem; margin: 0; color: #4a564f; }
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      background: #e9e5da;
+      font-size: 0.9rem;
+      color: #4a564f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HouseFoodStock</h1>
+  </header>
+
+  <main>
+    <h2>Know what's in your kitchen</h2>
+    <p>HouseFoodStock helps you keep track of the food you have at home, so you buy what you need and waste less.</p>
+
+    <section class="features">
+      <div class="card">
+        <h3>Track your pantry</h3>
+        <p>See what's in the fridge, freezer and cupboards at a glance.</p>
+      </div>
+      <div class="card">
+        <h3>Watch expiry dates</h3>
+        <p>Use food before it goes bad.</p>
+      </div>
+      <div class="card">
+        <h3>Plan your shopping</h3>
+        <p>Build a list from what's running low.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Michael Lonich II</p>
+  </footer>
+</body>
+</html>
